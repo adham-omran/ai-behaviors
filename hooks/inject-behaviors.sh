@@ -10,14 +10,22 @@ if [ -z "$PROMPT" ]; then
   exit 0
 fi
 
-# Resolve symlink to find the repo (portable, no readlink -f)
-SCRIPT_PATH="${BASH_SOURCE[0]}"
-while [ -L "$SCRIPT_PATH" ]; do
-  SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
-  SCRIPT_PATH="$(readlink "$SCRIPT_PATH")"
-  [[ "$SCRIPT_PATH" != /* ]] && SCRIPT_PATH="$SCRIPT_DIR/$SCRIPT_PATH"
-done
-REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
+# Resolve the repo. macOS/Linux install symlinks this hook; Windows install
+# copies it and writes a .ai-behaviors-repo marker (Git Bash can't make real
+# symlinks without Developer Mode). Marker wins when present.
+HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$HOOK_DIR/.ai-behaviors-repo" ]; then
+  REPO_DIR="$(cat "$HOOK_DIR/.ai-behaviors-repo")"
+else
+  # Resolve symlink to find the repo (portable, no readlink -f)
+  SCRIPT_PATH="${BASH_SOURCE[0]}"
+  while [ -L "$SCRIPT_PATH" ]; do
+    SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+    SCRIPT_PATH="$(readlink "$SCRIPT_PATH")"
+    [[ "$SCRIPT_PATH" != /* ]] && SCRIPT_PATH="$SCRIPT_DIR/$SCRIPT_PATH"
+  done
+  REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
+fi
 BEHAVIORS_DIR="$REPO_DIR/behaviors"
 
 # Derive local behaviors dir from project root (git-based, silent on failure)
@@ -144,7 +152,7 @@ build_tree() {
 HASHTAGS=$(grep -oE '(^|[[:space:]])#[=a-zA-Z0-9_-]+' <<< "$PROMPT" | sed 's/^[[:space:]]//' | awk '!seen[$0]++') || true
 
 # State file for persistence across prompts
-STATE_DIR="$HOME/.claude/behaviors-state"
+STATE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/behaviors-state"
 STATE_FILE=""
 if [ -n "$SESSION_ID" ]; then
   STATE_FILE="$STATE_DIR/$SESSION_ID"

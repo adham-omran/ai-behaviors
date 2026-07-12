@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CLAUDE_DIR="$HOME/.claude"
+CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 HOOKS_DIR="$CLAUDE_DIR/hooks"
 SETTINGS="$CLAUDE_DIR/settings.json"
 
 echo "Uninstalling ai-behaviors hook"
 
-# --- Remove hook symlink ---
-if [ -L "$HOOKS_DIR/inject-behaviors.sh" ]; then
-  rm "$HOOKS_DIR/inject-behaviors.sh"
-  echo "  removed: inject-behaviors.sh symlink"
+# --- Remove hook (symlink on macOS/Linux, copied file on Windows) + marker ---
+if [ -e "$HOOKS_DIR/inject-behaviors.sh" ] || [ -L "$HOOKS_DIR/inject-behaviors.sh" ]; then
+  rm -f "$HOOKS_DIR/inject-behaviors.sh"
+  echo "  removed: inject-behaviors.sh"
+fi
+if [ -f "$HOOKS_DIR/.ai-behaviors-repo" ]; then
+  rm -f "$HOOKS_DIR/.ai-behaviors-repo"
+  echo "  removed: .ai-behaviors-repo marker"
 fi
 
 # --- Remove hook from settings.json ---

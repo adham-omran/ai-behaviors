@@ -2,17 +2,32 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CLAUDE_DIR="$HOME/.claude"
+CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 HOOKS_DIR="$CLAUDE_DIR/hooks"
 SETTINGS="$CLAUDE_DIR/settings.json"
+
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) IS_WINDOWS=1 ;;
+  *) IS_WINDOWS=0 ;;
+esac
 
 echo "Installing ai-behaviors hook"
 
 mkdir -p "$HOOKS_DIR"
 
-# --- Symlink hook ---
-ln -sf "$REPO_DIR/hooks/inject-behaviors.sh" "$HOOKS_DIR/inject-behaviors.sh"
-echo "  symlinked: inject-behaviors.sh → $HOOKS_DIR/"
+# --- Install hook ---
+# macOS/Linux: symlink, so `git pull` updates the hook live.
+# Windows (Git Bash): copy + record the repo in a marker, since ln -s
+# deep-copies without Developer Mode. Re-run this script after `git pull`.
+if [ "$IS_WINDOWS" -eq 1 ]; then
+  cp "$REPO_DIR/hooks/inject-behaviors.sh" "$HOOKS_DIR/inject-behaviors.sh"
+  chmod +x "$HOOKS_DIR/inject-behaviors.sh"
+  printf '%s\n' "$REPO_DIR" > "$HOOKS_DIR/.ai-behaviors-repo"
+  echo "  copied: inject-behaviors.sh → $HOOKS_DIR/ (re-run after git pull)"
+else
+  ln -sf "$REPO_DIR/hooks/inject-behaviors.sh" "$HOOKS_DIR/inject-behaviors.sh"
+  echo "  symlinked: inject-behaviors.sh → $HOOKS_DIR/"
+fi
 
 # --- Register hook in settings.json ---
 if [ ! -f "$SETTINGS" ]; then

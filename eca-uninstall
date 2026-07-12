@@ -7,10 +7,14 @@ SETTINGS="$ECA_DIR/config.json"
 
 echo "Uninstalling ai-behaviors hook"
 
-# --- Remove hook symlink ---
-if [ -L "$HOOKS_DIR/eca-inject-behaviors.sh" ]; then
-  rm "$HOOKS_DIR/eca-inject-behaviors.sh"
-  echo "  removed: eca-inject-behaviors.sh symlink"
+# --- Remove hook (symlink on macOS/Linux, copied file on Windows) + marker ---
+if [ -e "$HOOKS_DIR/eca-inject-behaviors.sh" ] || [ -L "$HOOKS_DIR/eca-inject-behaviors.sh" ]; then
+  rm -f "$HOOKS_DIR/eca-inject-behaviors.sh"
+  echo "  removed: eca-inject-behaviors.sh"
+fi
+if [ -f "$HOOKS_DIR/.ai-behaviors-repo" ]; then
+  rm -f "$HOOKS_DIR/.ai-behaviors-repo"
+  echo "  removed: .ai-behaviors-repo marker"
 fi
 
 # --- Remove hook from config.json ---

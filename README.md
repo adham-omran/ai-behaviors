@@ -29,6 +29,17 @@ Behaviors stick until replaced — a `#Code #decompose #first-principles` prompt
 
 Clone, then run `./install` for Claude Code, `./eca-install` for ECA. This symlinks a hook into your configuration. The hook reads behaviors directly from the repo — `git pull` updates everything.
 
+### Windows
+
+Runs under **Git Bash** (bundled with [Git for Windows](https://git-scm.com/download/win)) — Claude Code executes hooks through Git Bash. Native PowerShell/cmd and WSL-specific setups are not supported.
+
+Prerequisites:
+
+- Git for Windows (provides Git Bash).
+- `jq` on the Git Bash `PATH` — install with `scoop install jq`, `choco install jq`, or by placing `jq.exe` in a directory on `PATH`.
+
+Run `./install` (or `./eca-install`) from a Git Bash shell. Because Git Bash can't create real symlinks without Developer Mode, the installer **copies** the hook and records the repo location in a `.ai-behaviors-repo` marker. Re-run the installer after `git pull` to refresh the copied hook.
+
 ## Easy Start
 
 If you want to get a quick feel of how this works, then:
@@ -270,7 +281,7 @@ cd ~/git/ai-behaviors
 ./uninstall
 ```
 
-Removes the hook symlink and settings.json entry.
+Removes the hook (symlink on macOS/Linux, copied file plus `.ai-behaviors-repo` marker on Windows) and the settings.json entry.
 
 ## Examples
 
@@ -279,7 +290,7 @@ See the output-examples folder for generated python snake games with various fra
 ## How it works
 
 1. `UserPromptSubmit` hook extracts `#hashtags` from your prompt
-2. Resolves its symlink to find the repo
+2. Finds the repo — via its symlink on macOS/Linux, or the `.ai-behaviors-repo` marker on Windows
 3. For each hashtag: if a `compose` file exists, recursively expands the composite to leaf behaviors
 4. Reads `behaviors/<name>/prompt.md` for each leaf behavior (and composite custom text if present)
 5. Injects the content as ephemeral additional context
