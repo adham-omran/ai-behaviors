@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OPENCODE_DIR="$HOME/.config/opencode"
+PLUGIN_DIR="$OPENCODE_DIR/plugin"
+
+echo "Installing ai-behaviors OpenCode plugin"
+
+mkdir -p "$PLUGIN_DIR"
+
+# --- Symlink plugin (auto-loaded, no config registration needed) ---
+ln -sf "$REPO_DIR/hooks/opencode-inject-behaviors.js" "$PLUGIN_DIR/opencode-inject-behaviors.js"
+echo "  symlinked: opencode-inject-behaviors.js → $PLUGIN_DIR/"
+
+echo ""
+echo "Done. OpenCode auto-loads plugins from $PLUGIN_DIR."
+echo "If it is not picked up, this build may scan 'plugins/' instead — retry with:"
+echo "  ln -sf \"$REPO_DIR/hooks/opencode-inject-behaviors.js\" \"$OPENCODE_DIR/plugins/\""
+echo ""
+echo "Use #hashtags in OpenCode prompts:"
+echo "  Fix the auth bug #=code #challenge"
+echo "  Review this PR #=review #deep #challenge"

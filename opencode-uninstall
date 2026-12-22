@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+OPENCODE_DIR="$HOME/.config/opencode"
+
+echo "Uninstalling ai-behaviors OpenCode plugin"
+
+# --- Remove plugin symlink from either dir name ---
+for PLUGIN_DIR in "$OPENCODE_DIR/plugin" "$OPENCODE_DIR/plugins"; do
+  if [ -L "$PLUGIN_DIR/opencode-inject-behaviors.js" ]; then
+    rm "$PLUGIN_DIR/opencode-inject-behaviors.js"
+    echo "  removed: opencode-inject-behaviors.js symlink from $PLUGIN_DIR/"
+  fi
+done
+
+echo ""
+echo "Done."

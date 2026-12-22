@@ -21,13 +21,15 @@ How? Add a couple of `#hashtag` behaviors to any prompt:
 - Find alternative solutions to X #Research #deep #wide #meta
 ```
 
-Shift what and how your LLM operates. (Claude Code and [ECA](https://eca.dev/) support.)
+Shift what and how your LLM operates. (Claude Code, [ECA](https://eca.dev/), and [OpenCode](https://opencode.ai/) support.)
 
 Behaviors stick until replaced — a `#Code #decompose #first-principles` prompt applies those behaviors to every response until your next prompt containing hashtags. A prompt without hashtags keeps the current behaviors. A prompt with new hashtags replaces the previous set entirely.
 
 ## Setup
 
-Clone, then run `./install` for Claude Code, `./eca-install` for ECA. This symlinks a hook into your configuration. The hook reads behaviors directly from the repo — `git pull` updates everything.
+Clone, then run `./install` for Claude Code, `./eca-install` for ECA, or `./opencode-install` for OpenCode. This symlinks a hook into your configuration. The hook reads behaviors directly from the repo — `git pull` updates everything.
+
+OpenCode ships as a plugin (`hooks/opencode-inject-behaviors.js`) symlinked into `~/.config/opencode/plugin/` and auto-loaded — no config entry needed. Its `chat.message` hook feeds each prompt to the same `inject-behaviors.sh` and appends the returned behavior context as a synthetic message part. If a build scans `plugins/` instead of `plugin/`, `opencode-install` prints the fallback symlink command.
 
 ### Windows
 
@@ -278,10 +280,12 @@ Modes define the interaction loop. Behaviors fill in the methodology. The same m
 
 ```
 cd ~/git/ai-behaviors
-./uninstall
+./uninstall           # Claude Code
+./eca-uninstall       # ECA
+./opencode-uninstall  # OpenCode
 ```
 
-Removes the hook (symlink on macOS/Linux, copied file plus `.ai-behaviors-repo` marker on Windows) and the settings.json entry.
+Removes the hook (symlink on macOS/Linux, copied file plus `.ai-behaviors-repo` marker on Windows). Claude Code and ECA also drop their config entry; OpenCode needs none.
 
 ## Examples
 
